@@ -47,12 +47,7 @@ class ProductsController < ApplicationController
 
 
   def product_params
-    params.expect(product: [:name])
-  end
-
-  #only allow a trusted parameter "white list" through.
-  def product_params
-    params.expect(product: [:name ,:description, :featured_image, :inventory_count ]).require(:product)
+    params.require(:product).permit(:name, :description, :featured_image, :inventory_count)
   end
 
   
