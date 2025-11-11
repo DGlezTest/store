@@ -10,7 +10,7 @@
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 ARG RUBY_VERSION=3.2.2
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
-
+RUN apt-get update -qq && apt-get install -y build-essential libpq-dev nodejs
 # Rails app lives here
 WORKDIR /rails
 
@@ -33,14 +33,17 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Install application gems
+ARG CACHE_INVALIDATOR=1
+
 COPY Gemfile Gemfile.lock ./
-RUN bundle install && \
-    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
-    bundle exec bootsnap precompile --gemfile
+
+# Usamos BUNDLE_FORCE_RUBY_PLATFORM=1 para ignorar las restricciones más estrictas de Bundler
+RUN BUNDLE_FORCE_RUBY_PLATFORM=1 bundle install && \
+    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "/usr/local/bundle"/ruby/*/bundler/gems/*/.git
 
 # Copy application code
 COPY . .
+# ...
 
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile app/ lib/

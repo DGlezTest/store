@@ -24,8 +24,19 @@ test:
 # Store production database in the storage/ directory, which by default
 # is mounted as a persistent Docker volume in config/deploy.yml.
 production:
+  <<: *default
+  adapter: postgresql
+  encoding: unicode
+  # El host es el nombre del servicio en docker-compose (el contenedor de la DB)
+  host: db 
+  # Se recomienda usar variables de entorno en producción
+  database: <%= ENV.fetch("POSTGRES_DB") { "store_rails_production" } %>
+  username: <%= ENV.fetch("POSTGRES_USER") { "postgres" } %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") { "password" } %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  
   primary:
-    <<: *default
+    <<: *default  
     database: storage/production.sqlite3
   cache:
     <<: *default

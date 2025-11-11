@@ -1,0 +1,44 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:14-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: store_rails_production
+    # Puertos expuestos para depuración, pero no estrictamente necesarios
+    # ports:
+    #   - "5432:5432" 
+
+  web:
+    # Construye la imagen usando el Dockerfile en este mismo directorio
+    build: .
+    # Comando para iniciar el servidor Puma de Rails. 
+    # Asegura que el archivo pid se limpie al iniciar.
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails s -p 3000 -b '0.0.0.0'"
+    # Monta tu código local dentro del contenedor para desarrollo/despliegue
+    volumes:
+      - .:/myapp
+    # Mapea el puerto 3000 del contenedor al puerto 3000 de tu máquina local
+    ports:
+      - "3000:3000" 
+    # Asegura que la DB se inicie antes que la app web
+    depends_on:
+      - db
+      user:
+       "1000:1000"
+    environment:
+      # Configuraciones cruciales para el ambiente de PRODUCCIÓN
+      RAILS_ENV: production
+      # URL de conexión a la DB: postgres://usuario:contraseña@servicio_db:puerto/nombre_db
+      DATABASE_URL: postgres://postgres:password@db:5432/store_rails_production
+      # ⚠️ Reemplaza 'tu_clave_maestra_aqui' con el contenido real de config/master.key
+      RAILS_MASTER_KEY: 8fa1a7207d19c8c751cc80965881040a 
+      # Puedes generar esta clave con `rails secret` si necesitas una nueva
+      # SECRET_KEY_BASE: tu_clave_secreta_aqui 
+
+volumes:
+  # Volumen para persistir los datos de la base de datos
+  postgres_data:
