@@ -65,3 +65,5 @@ end
 gem "sqlite3", "~> 2.8"
 
 gem "tailwindcss-rails", "~> 4.4"
+
+gem "foreman", "~> 0.90.0"
