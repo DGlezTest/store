@@ -63,3 +63,5 @@ group :test do
 end
 
 gem "sqlite3", "~> 2.8"
+
+gem "tailwindcss-rails", "~> 4.4"
